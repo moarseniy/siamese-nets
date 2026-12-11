@@ -652,7 +652,6 @@ def _make_objective(config: dict, train_count: int, embedding_dim: int, device: 
             rho=loss_config.get("rho", 0.1),
             tau=loss_config.get("tau", 1.0),
             xi=loss_config.get("xi", 1.0),
-            center_mode=loss_config.get("center_mode", "current"),
             class_weighting=loss_config.get("class_weighting", "per_sample"),
             norm_epsilon=loss_config.get("norm_epsilon", 0.0),
         )

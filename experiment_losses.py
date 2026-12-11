@@ -29,13 +29,10 @@ class CATMLLoss(nn.Module):
         rho: float = 0.1,
         tau: float = 1.0,
         xi: float = 1.0,
-        center_mode: str = "current",
         class_weighting: str = "per_sample",
         norm_epsilon: float = 0.0,
     ):
         super().__init__()
-        if center_mode not in ("current", "fixed"):
-            raise ValueError("center_mode must be 'current' or 'fixed'")
         if class_weighting not in ("per_sample", "equal_class"):
             raise ValueError("class_weighting must be 'per_sample' or 'equal_class'")
         if norm_epsilon < 0:
@@ -44,7 +41,6 @@ class CATMLLoss(nn.Module):
         self.rho = float(rho)
         self.tau = float(tau)
         self.xi = float(xi)
-        self.center_mode = center_mode
         self.class_weighting = class_weighting
         self.norm_epsilon = float(norm_epsilon)
 
@@ -87,12 +83,14 @@ class CATMLLoss(nn.Module):
         if fixed_centers is not None:
             # Explicit shared centers are detached snapshots. Missing classes
             # fall back to the current batch center for their represented rows.
-            centers = torch.stack([
-                fixed_centers.get(int(class_id), centers[index]).to(device=h.device, dtype=h.dtype)
-                for index, class_id in enumerate(represented.detach().cpu().tolist())
-            ])
-        elif self.center_mode == "fixed":
-            centers = centers.detach()
+            center_rows = []
+            for index, class_id in enumerate(represented.detach().cpu().tolist()):
+                if int(class_id) in fixed_centers:
+                    center = fixed_centers[int(class_id)].to(device=h.device, dtype=h.dtype).detach()
+                else:
+                    center = centers[index]
+                center_rows.append(center)
+            centers = torch.stack(center_rows)
         per_sample_radius = self._norm(h - centers[inverse])
         if self.class_weighting == "per_sample":
             # With w_c=m_c/B, sum_c w_c G_c equals this sample mean.

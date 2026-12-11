@@ -128,7 +128,7 @@ class GlobalMiningTests(unittest.TestCase):
         embeddings = torch.tensor([[0.0, 0.0], [2.0, 0.0], [0.0, 3.0]])
         labels = torch.tensor([0, 0, 1])
         centers = {0: torch.tensor([1.0, 0.0]), 1: torch.tensor([0.0, 2.0])}
-        objective = CATMLLoss(center_mode="current", rho=0.0, tau=0.0, xi=1.0)
+        objective = CATMLLoss(rho=0.0, tau=0.0, xi=1.0)
         _, metrics = objective(
             embeddings, labels, torch.tensor([0]), torch.tensor([1]), torch.tensor([2]),
             fixed_centers=centers,
